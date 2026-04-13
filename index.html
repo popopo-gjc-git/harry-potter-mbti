@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>霍格沃茨 MBTI 分院测试</title>
+<style>
+/* Cinzel: Georgia fallback */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Microsoft YaHei','PingFang SC','Hiragino Sans GB',sans-serif;background:#0b0d17;color:#e8e6e3;min-height:100vh;overflow-x:hidden;line-height:1.7}
+::selection{background:rgba(212,168,67,.3);color:#fff}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:#0b0d17}::-webkit-scrollbar-thumb{background:rgba(212,168,67,.3);border-radius:3px}
+
+/* Stars */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+
+/* Pages */
+.page{display:none;min-height:100vh;position:relative;z-index:1}
+.page.on{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.page-enter{animation:pgFade .5s cubic-bezier(.23,1,.32,1)}
+@keyframes pgFade{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardSlide{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes hatPulse{0%,100%{filter:drop-shadow(0 0 8px rgba(212,168,67,.3))}50%{filter:drop-shadow(0 0 22px rgba(212,168,67,.55))}}
+
+/* Layout */
+.box{max-width:800px;width:100%;margin:0 auto;padding:36px 20px}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(212,168,67,.1);border:1px solid rgba(212,168,67,.2);color:#D4A843;padding:5px 16px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.1em;margin-bottom:18px}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:#D4A843;animation:float 2s ease infinite}
+
+/* Title */
+h1{font-family:Georgia,'Times New Roman','Noto Serif SC',serif;font-size:clamp(36px,9vw,68px);font-weight:900;background:linear-gradient(135deg,#F7E7A0,#D4A843 30%,#A67C2E 60%,#D4A843 80%,#F7E7A0);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s linear infinite;line-height:1.15;text-align:center;margin-bottom:6px}
+.sub{color:rgba(255,255,255,.42);font-size:clamp(13px,2.5vw,15px);margin-bottom:40px;max-width:480px;text-align:center;line-height:1.8}
+
+/* Start Button */
+.btn1{position:relative;background:linear-gradient(135deg,#A67C2E,#D4A843,#C9952E);color:#0a0a1a;border:none;padding:16px 48px;font-size:15px;font-weight:800;border-radius:60px;cursor:pointer;transition:all .35s;font-family:inherit;letter-spacing:.06em;overflow:hidden}
+.btn1:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(212,168,67,.3)}
+.btn1:active{transform:translateY(0);box-shadow:0 2px 10px rgba(212,168,67,.2)}
+.btn1::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-100%);transition:transform .5s}
+.btn1:hover::after{transform:translateX(100%)}
+
+/* Dimension Cards */
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:48px;max-width:580px;width:100%}
+.dcard{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:18px;transition:all .3s}
+.dcard:hover{background:rgba(212,168,67,.04);border-color:rgba(212,168,67,.15);transform:translateY(-2px)}
+.dlbl{font-family:Georgia,'Times New Roman','Noto Serif SC',serif;font-size:13px;color:#D4A843;font-weight:700;letter-spacing:.08em;margin-bottom:3px}
+.dlbl small{font-size:11px;opacity:.5;font-weight:400}
+.ddesc{font-size:12px;color:rgba(255,255,255,.38);line-height:1.6}
+
+/* Progress */
+.pw{width:100%;max-width:680px;margin-bottom:24px}
+.pi{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.38);margin-bottom:6px;letter-spacing:.03em}
+.pb{height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,#A67C2E,#D4A843);border-radius:2px;transition:width .4s cubic-bezier(.23,1,.32,1);width:0}
+
+/* Question Card */
+.qc{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:32px 28px;max-width:680px;width:100%;animation:cardSlide .3s cubic-bezier(.23,1,.32,1)}
+.qn{font-size:11px;color:#D4A843;font-weight:600;letter-spacing:.1em;margin-bottom:12px;padding:3px 10px;border-radius:8px;background:rgba(212,168,67,.06);border:1px solid rgba(212,168,67,.1);display:inline-block}
+.qt{font-size:clamp(16px,3.5vw,19px);font-weight:700;margin-bottom:24px;line-height:1.6;color:#f0ede6}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:11px;padding:13px 16px;cursor:pointer;transition:all .2s;font-size:14px;text-align:left;color:#c5c2ba;font-family:inherit;line-height:1.6;display:flex;align-items:flex-start;gap:11px;width:100%}
+.opt:hover{background:rgba(212,168,67,.06);border-color:rgba(212,168,67,.22);transform:translateX(4px);color:#ede9e0}
+.opt:active{transform:translateX(2px);background:rgba(212,168,67,.1)}
+.ok{flex-shrink:0;min-width:26px;height:26px;border-radius:7px;background:rgba(212,168,67,.07);color:#D4A843;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;font-family:Georgia,'Times New Roman','Noto Serif SC',serif}
+.bb{background:none;border:1px solid rgba(255,255,255,.07);color:rgba(255,255,255,.32);padding:6px 18px;border-radius:8px;cursor:pointer;font-size:11px;margin-top:18px;font-family:inherit;transition:all .25s}
+.bb:hover{border-color:rgba(212,168,67,.2);color:#D4A843}
+
+/* ===== RESULT ===== */
+
+/* Hat */
+.hat-wrap{text-align:center;margin-bottom:24px;animation:float 3s ease infinite}
+.hat-wrap svg{width:110px;height:110px;margin:0 auto 10px;animation:hatPulse 3s ease infinite}
+.hat-sp{text-align:center;max-width:440px;margin:0 auto 24px;padding:16px 22px;border-radius:12px;font-size:13px;color:rgba(255,255,255,.48);line-height:1.9;font-style:italic;border:1px solid rgba(212,168,67,.08);background:rgba(212,168,67,.02)}
+
+/* House Banner */
+.hb-new{width:100%;max-width:440px;padding:28px 22px;border-radius:16px;text-align:center;position:relative;overflow:hidden;margin:0 auto}
+.hb-new::before{content:'';position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23D4A843' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.hb-new::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 10%,rgba(212,168,67,.08),transparent 65%)}
+.hb-new>*{position:relative}
+.hb-hname{font-family:Georgia,'Times New Roman','Noto Serif SC',serif;font-size:clamp(22px,5vw,32px);font-weight:900;letter-spacing:.03em;margin-bottom:3px}
+.hb-ensub{font-size:10px;opacity:.45;letter-spacing:.1em}
+.hb-cnsub{font-size:11px;opacity:.55;margin-top:2px}
+
+/* Dim Tags */
+.dtags{display:flex;gap:7px;justify-content:center;margin:18px 0 12px;flex-wrap:wrap}
+.dtag{padding:5px 12px;border-radius:16px;font-size:11px;font-weight:600;border:1px solid rgba(255,255,255,.05);background:rgba(255,255,255,.02)}
+
+/* MBTI */
+.mbti-lg{font-family:Georgia,'Times New Roman','Noto Serif SC',serif;font-size:clamp(44px,11vw,76px);font-weight:900;letter-spacing:.08em;line-height:1;margin:8px 0 2px;text-align:center}
+.mbti-ex{text-align:center;font-size:12px;font-weight:600;opacity:.55;margin-bottom:1px;letter-spacing:.02em}
+.mbti-cn{text-align:center;font-size:clamp(17px,4vw,22px);font-weight:700;margin-bottom:2px}
+.mbti-char{text-align:center;font-size:12px;color:rgba(255,255,255,.4);margin-bottom:24px}
+
+/* Character Card */
+.ccard{width:100%;max-width:440px;border-radius:14px;overflow:hidden;margin:0 auto 16px;position:relative}
+.ccard::before{content:'';position:absolute;inset:0;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L40 20L20 40L0 20z' fill='%23D4A843' fill-opacity='0.3'/%3E%3C/svg%3E")}
+.ccard-in{padding:22px 18px;text-align:center;position:relative}
+.ccard-av{width:72px;height:72px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid rgba(212,168,67,.18)}
+.ccard-av::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px dashed rgba(212,168,67,.1);animation:float 4s ease infinite;pointer-events:none}
+.ccard-nm{font-family:Georgia,'Times New Roman','Noto Serif SC',serif;font-size:15px;font-weight:700;color:#D4A843;margin-bottom:2px}
+.ccard-pt{font-size:10px;color:rgba(255,255,255,.28);letter-spacing:.06em;margin-bottom:14px}
+.ccard-st{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ccard-si{background:rgba(255,255,255,.025);border-radius:7px;padding:9px 6px;text-align:center}
+.ccard-sl{font-size:9px;color:rgba(255,255,255,.25);letter-spacing:.04em;margin-bottom:2px}
+.ccard-sv{font-family:Georgia,'Times New Roman','Noto Serif SC',serif;font-size:12px;font-weight:700;color:#D4A843}
+
+/* Quote */
+.qcard{padding:14px 18px;border-radius:10px;text-align:center;margin-bottom:14px}
+.qcard p{font-size:13px;font-style:italic;line-height:1.9;color:rgba(255,255,255,.45)}
+
+/* Info Sections */
+.sec-n{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.04);border-radius:12px;padding:18px 16px;max-width:480px;width:100%;margin:0 auto 12px;text-align:left;opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.23,1,.32,1),transform .6s cubic-bezier(.23,1,.32,1)}
+.sec-n.vis{opacity:1;transform:translateY(0)}
+.sec-n h3{font-size:13px;color:#D4A843;font-weight:700;margin-bottom:7px;letter-spacing:.05em}
+.sec-n p{color:rgba(255,255,255,.45);font-size:13px;line-height:1.9}
+
+/* Retake */
+.retake{background:none;border:1px solid rgba(212,168,67,.18);padding:11px 36px;border-radius:50px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;color:#D4A843;margin:6px auto 32px;opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease,background .3s,border-color .3s;display:block}
+.retake.vis{opacity:1;transform:translateY(0)}
+.retake:hover{background:rgba(212,168,67,.05);border-color:rgba(212,168,67,.35)}
+
+@media(max-width:600px){.dgrid{grid-template-columns:1fr}.qc{padding:24px 16px}.sec-n{padding:14px 12px}}
+
+</style>
+</head>
+<body><canvas id="stars"></canvas>
+<div id="homePage" class="page on"><div class="box">
+<div class="badge">40 QUESTIONS <span style="font-size:9px;opacity:.6">分院测试</span></div>
+<h1>霍格沃茨 MBTI</h1>
+<p class="sub">通过魔法世界的抉择，揭示你内心的真实人格类型<br>40道来自霍格沃茨的测试题，等你来挑战</p>
+<button class="btn1" id="startBtn">开始分院测试</button>
+<div class="dgrid">
+<div class="dcard"><div class="dlbl">E / I <small>外向 / 内向</small></div><div class="ddesc">能量方向 <span style="opacity:.5">DIMENSION I</span> — 你从社交还是独处中获取能量？</div></div>
+<div class="dcard"><div class="dlbl">S / N <small>感觉 / 直觉</small></div><div class="ddesc">信息获取 <span style="opacity:.5">DIMENSION II</span> — 你更信任具体经验还是内在洞察？</div></div>
+<div class="dcard"><div class="dlbl">T / F <small>思考 / 情感</small></div><div class="ddesc">决策方式 <span style="opacity:.5">DIMENSION III</span> — 你做决定时更偏向逻辑还是感受？</div></div>
+<div class="dcard"><div class="dlbl">J / P <small>判断 / 感知</small></div><div class="ddesc">生活风格 <span style="opacity:.5">DIMENSION IV</span> — 你喜欢计划安排还是保持灵活？</div></div>
+</div></div></div>
+<div id="quizPage" class="page"><div class="box">
+<div class="pw"><div class="pi"><span id="pTxt">1 / 40</span><span id="pPct">0%</span></div><div class="pb"><div class="pf" id="pFill"></div></div></div>
+<div class="qc" id="qCard"><div class="qn" id="qN">问题 #1</div><div class="qt" id="qT"></div><div class="opts" id="optsW"></div>
+<button class="bb" id="backBtn" style="display:none">← 上一题</button></div></div></div>
+<div id="resultPage" class="page"><div class="box"><div id="resC"></div></div></div>
+
+<script>
+var Q=[["分院仪式上帽子刚戴到你头上，你的大脑在想什么？", "太兴奋了！迫不及待想知道自己会被分到哪", "E", "好奇但有点紧张，希望能分到一个好学院", "E", "只盼着快点结束，几百双眼睛盯着让人浑身不自在", "I", "安静地感受帽子的触感，内心有点忐忑但不表现", "I"], ["霍格沃茨走廊上你发现一条从未见过的密道入口，你会？", "立刻跑回去告诉朋友们，组队一起探险", "E", "发消息叫上最好的那个朋友一起来", "E", "先自己悄悄探查一下，确认安全了再告诉别人", "I", "记住位置，等夜深人静时独自去探索", "I"], ["三强争霸赛决赛观众席上，你更想坐在？", "格兰芬多方阵前排，和大家一起大喊加油", "E", "和朋友并排坐，边看边讨论", "E", "稍远的高处，安静地分析场上局势", "I", "最角落的位置，沉浸在比赛里不受打扰", "I"], ["在霍格莫德的休息日，你最理想的安排是？", "约一帮朋友去三把扫帚热热闹闹地喝黄油啤酒", "E", "和两三个好友逛逛蜂蜜公爵糖果店", "E", "一个人去书店待一下午，惬意又充实", "I", "和最亲密的一个朋友找个安静的地方散步聊天", "I"], ["邓布利多军第一次秘密集会，你走进有求必应屋时——", "主动帮赫敏布置场地，和还没到的人聊天热络气氛", "E", "先环顾四周，和新面孔打打招呼", "E", "找个角落坐下，观察每个进来的人", "I", "默默开始复习咒语，等人齐了再说", "I"], ["考试结束后你走出考场的那一刻，最想做的是？", "拉着一群同学对答案、大声讨论", "E", "和三两好友一起吐槽题目难度", "E", "自己默默回想哪里答得不够好", "I", "找没人的地方坐一会儿，让大脑放空", "I"], ["你在图书馆学习时遇到了一道难题，你会？", "去问同学或老师，和人讨论能帮我理清思路", "E", "发消息在群里问问看有没有人知道", "E", "自己翻遍书架上的参考书，直到找到答案", "I", "先自己想一会儿，实在不行再查书", "I"], ["当好朋友心情不好来找你时，你会？", "带他去做些有趣的事——飞行课、去厨房找食物", "E", "叫上几个朋友一起帮他打气", "E", "找安静的地方，耐心地听他倾诉", "I", "默默陪在他身边，不说话也是一种安慰", "I"], ["如果可以带一样东西去霍格沃茨，你会选？", "会飞的扑克牌——朋友越多越好玩", "E", "两用望远镜——和室友一起观察别人", "E", "自动更新的魔法日记本——只属于我一个人的世界", "I", "隐形书——在公共休息室角落里安静阅读", "I"], ["圣诞假期大部分人回家了，你留在城堡里会？", "组织留下的人搞一场小派对，圣诞不能冷清", "E", "约上留下的人一起在休息室打牌聊天", "E", "享受难得的宁静——整座城堡几乎属于自己", "I", "整天窝在帷幔后看书，这种安静太珍贵了", "I"], ["魔药课上斯内普在黑板上写了步骤，你的关注点是？", "每一步的细节——火焰温度、搅拌方向、加料时间", "S", "这些步骤有实验依据吗？教科书上有不同版本吗？", "S", "这些材料组合背后的原理是什么？", "N", "有没有可能改进配方让效果更好？", "N"], ["海格交给你一只从未记载过的神奇动物，你会？", "仔细观察它的饮食规律和体温变化，做详细记录", "S", "翻遍图书馆相关书籍，找有没有类似的记载", "S", "凭直觉感受它的情绪，用共情的方式靠近它", "N", "观察它的特殊能力，思考它为什么会被创造出来", "N"], ["在对角巷买到一根新魔杖，你第一件事是？", "用标准咒语测试魔杖的手感和适手度", "S", "对照魔杖指南确认杖芯和木材的特性", "S", "想象这根魔杖和我会创造出什么样的魔法", "N", "试图感受魔杖中蕴含的力量和隐藏特性", "N"], ["你更欣赏哪种类型的巫师？", "麦格教授——一丝不苟、每个咒语精准到位", "S", "金斯莱——经验丰富、实战能力极强", "S", "邓布利多——能看到常人看不到的联系", "N", "卢娜——拥有独特感知力，看到别人忽视的可能性", "N"], ["占卜课上特里劳妮说看到你未来的征兆，你？", "礼貌听着，但这些比喻太模糊，不必当真", "S", "记下来，回头对照实际情况看看准不准", "S", "忍不住思考这些象征背后可能隐藏的深层含义", "N", "觉得她的潜意识可能真的捕捉到了什么", "N"], ["在有求必应屋里，最让你着迷的是？", "房间里出现的实物——舒适的书桌、壁炉、热茶", "S", "它能变出任何东西的奇妙机制", "S", "它的原理——'需要'本身就能创造空间，不可思议", "N", "它让想象力具象化的能力——如果想要一个世界呢？", "N"], ["如果被罚抄写句子，哪种方式让你觉得更有意义？", "抄写经典魔咒及应用场景——能学到实用知识", "S", "默写变形术三大原则——强化基本功", "S", "写一篇关于'规则为何存在'的思考短文", "N", "用魔法把罚抄变成一件艺术品——惩罚变创作", "N"], ["对于魔法史这门课，你的态度是？", "事实和日期太多不好记，但历史事件中有值得学的经验", "S", "虽然枯燥，但了解过去对未来有参考价值", "S", "更想探讨魔法发展的规律和未来趋势", "N", "如果能研究魔法演变的哲学意义就更有意思了", "N"], ["守护神兽的形态是由什么决定的？", "性格特征和生活经历——内在自我的映射", "S", "最深层的情感记忆——快乐和痛苦塑造了它", "S", "内心渴望成为但尚未成为的模样——精神力量的化身", "N", "超越理性的精神连结——人与魔法的深层共鸣", "N"], ["选择选修课时，你最想上的课是？", "神奇动物保护课——实地接触生物，直接有趣", "S", "魔药学进阶——跟着步骤操作，成果看得见", "S", "古代符文学——解读隐藏在符号背后的神秘力量", "N", "预言术——探索超越经验认知的维度", "N"], ["好友违反校规帮了被霸凌的新生，费尔奇抓到了他，你会？", "承认他违规了，然后用逻辑帮他减轻处罚", "T", "分析当时的情况，找两全的处理方式", "T", "不管规则怎么说，先站到朋友身边支持他", "F", "感到愤怒——他在做对的事，凭什么受罚", "F"], ["乌姆里奇让你们用血写作业，你最强烈的感受是？", "这毫无教学意义，严重违反教育伦理", "T", "冷静分析用哪种方式能最有效地制止她", "T", "心疼——看到同学手上流血我无法忍受", "F", "愤怒——这种人根本不配当老师！", "F"], ["小组作业你和搭档方案完全不同，你会？", "列出两套方案的优劣对比，用事实说话", "T", "请老师做第三方评判", "T", "兼顾双方想法，找到大家都能接受的折中方案", "F", "比起方案本身，我更在意搭档的感受", "F"], ["马尔福在走廊上嘲笑纳威笨手笨脚，你的反应是？", "指出他毫无逻辑——纳威的草药学成绩很优秀", "T", "冷静记录他的行为，必要时向教授报告", "T", "立刻走到纳威身边，让他知道有人支持他", "F", "当场怼回去——谁给了他嘲笑别人的权利", "F"], ["得知小天狼星坠入帷幔的消息，你最先想到的是？", "这面帷幔的魔法属性是什么？能否逆转？", "T", "分析事情经过，寻找可能的解决方案", "T", "哈利一定崩溃了——他不该独自承受这种痛苦", "F", "想冲去陪在哈利身边，什么都不说地陪着他", "F"], ["凤凰社分配危险任务人选时，你认为最重要的是？", "能力和经验与任务需求的最佳匹配", "T", "客观评估每个人的条件后做最优分配", "T", "考虑每个人的身心承受能力，不能勉强", "F", "尊重每个人的意愿，强迫别人冒险不对", "F"], ["赫敏创办S.P.E.W.为家养小精灵争取权益，你看法如何？", "理念好，但需要更多数据证明问题的严重性", "T", "需要先制定一个可行的策略和行动计划", "T", "不管数据怎么说，这份善意本身就值得尊重", "F", "深受感动——她的同理心和对正义的追求令人敬佩", "F"], ["斯内普当众批评你的魔药作业错误百出，你会？", "回去仔细检查，看看批评是否站得住脚", "T", "有道理就改，用事实反驳不准确的部分", "T", "即使他说得对，当众羞辱的方式也很难接受", "F", "回家后心情低落很久，感觉被否定了整个人", "F"], ["必须在完成任务和救一个陌生人之间选择？", "理性评估哪个选择能救更多人，必须做出取舍", "T", "如果任务影响更大，忍痛牺牲眼前这个", "T", "眼前的生命不能视而不见，先救人再说", "F", "内心挣扎，但直觉告诉我该救眼前的人", "F"], ["虫尾巴背叛波特夫妇被揭露后，你最强烈的感受是？", "恐惧如何一步步摧毁道德底线——值得深思", "T", "分析环境压力因素，理解但不认同他的选择", "T", "出卖朋友的信任是最不可原谅的事", "F", "想象詹姆和莉莉的感受，为他们感到痛心", "F"], ["O.W.L.s考试还有一个月，你的状态是？", "复习计划已执行三周，按进度走心里很有底", "J", "列了科目优先级清单，有计划地推进", "J", "还有一个月呢，到时候加把劲就行", "P", "完全没开始——但我每次都是最后关头超常发挥", "P"], ["你的课桌或宿舍通常是什么状态？", "东西按类别整齐摆放，每本书都有固定位置", "J", "基本整洁，重要物品都有归位", "J", "有点乱但我知道每样东西大概在哪儿", "P", "怎么放无所谓，找的时候一翻就出来了", "P"], ["赫敏拿了一份精确到分钟的冒险计划表，你？", "太好了！有详细计划心里踏实多了", "J", "至少方向明确，我信任这个安排", "J", "太死板了吧...边走边看不好吗", "P", "计划？随性点不好吗？遇什么体验什么", "P"], ["发现一条通向禁林的隐秘小路，你会？", "准备地图、魔杖、解毒剂，做好万全准备再出发", "J", "查一下最近禁林有没有危险生物的报告", "J", "直接走进去看看！", "P", "管它呢，遇到什么再应对", "P"], ["魔法史论文截止下周五，你通常什么时候开始？", "今天列大纲，周中写初稿，周四润色", "J", "周一写框架，每天写一点", "J", "周四晚上灵感爆发一口气写完", "P", "周五早上——deadline是第一生产力", "P"], ["邓布利多军制定长期训练计划，你建议？", "按难度分级课程表，每周有明确目标", "J", "先摸清大家水平差异，有针对性地安排", "J", "根据当天状态灵活调整，保持新鲜感", "P", "不需要计划——实战中成长更快", "P"], ["假期去魔法城市旅行，你会怎么准备？", "提前规划路线、预订住宿、列景点清单", "J", "做好大致安排，留出自由时间", "J", "带够加隆和魔杖就行，到了随兴逛", "P", "完全随机——走到哪算哪，惊喜在路上", "P"], ["精心准备一周的晚会因暴风雨突然取消？", "立刻制定备选方案——改室内、延期、换形式", "J", "虽然遗憾，但开始安排下次的日期", "J", "松了口气——不如大家在一起玩游戏吧", "P", "正好！省下来的时间去做别的事", "P"], ["在图书馆查资料发现一本超有趣但不相关的书？", "标记好位置，先把论文写完再来看", "J", "快速翻几页，告诉自己专心正事", "J", "论文先放一边，这本书要一口气看完", "P", "边看论文边偷偷翻——我有分寸", "P"], ["如果时光转换器交到你手上？", "只在确有必要弥补重大错误时才谨慎使用", "J", "制定严格的使用规则，避免时间悖论", "J", "忍不住想尝试——如果选另一条路会怎样？", "P", "试着倒回几小时体验不同选择的效果", "P"]];
+var R={"INTJ": {"title": "战略大师", "ch": "邓布利多 / 卢平", "house": "ravenclaw", "hname": "拉文克劳", "pat": "凤凰", "color": "#946B2D", "desc": "你是一位具有深远洞察力的战略家。像邓布利多一样，你能看到事物之间的深层联系和长远影响，善于制定精密的计划。你内心的世界丰富而复杂，虽然表面平静如水，实则暗流涌动。", "str": "强大的分析和战略规划能力；独立思考，不轻易受他人影响；对自己认定的事业有坚定不移的执着；善于在复杂局势中找到最优解。", "weak": "可能过于自信于自己的判断而忽视他人意见；情感表达内敛，容易让人觉得难以接近；对不按自己节奏行事的人缺乏耐心；有时会因过度思考而错失行动时机。", "moment": "邓布利多为保护霍格沃茨布置七重保护，每一步都经过数十年的精密筹划——这就是INTJ的杰作。", "quote": "沉默不是软弱，而是一种比千言万语更有力量的选择。——阿不思·邓布利多"}, "INTP": {"title": "逻辑哲学家", "ch": "斯内普（内在型）", "house": "ravenclaw", "hname": "拉文克劳", "pat": "牡鹿", "color": "#946B2D", "desc": "你拥有极其活跃的思维和深入分析的渴望。像斯内普一样，你善于洞察事物的本质，对知识有着永不满足的好奇心。你的内心是一个精密运转的逻辑系统，不断解构和重建对这个世界的理解。", "str": "卓越的逻辑分析能力和批判性思维；对知识的热爱驱使你不断深入探究；能够发现别人忽略的细微之处；善于从纷繁复杂中提炼核心规律。", "weak": "倾向于活在自己的思维世界中，与现实产生脱节；对人际关系的处理不够灵活；追求完美的理论模型而忽略实际可行性；在需要果断行动时可能犹豫不决。", "moment": "斯内普在魔药学中创新改良教科书——通过超越前人的理解，创造了更优的解决方案，正是INTP思维方式的体现。", "quote": "头脑的使用不像使用棍棒那样简单，但如果必须使用棍棒，那就用它狠狠地打。——西弗勒斯·斯内普"}, "ENTJ": {"title": "天生统帅", "ch": "赫敏 / 麦格", "house": "gryffindor", "hname": "格兰芬多", "pat": "水獭", "color": "#D3A625", "desc": "你是一个天生的领导者和组织者。像赫敏一样，你拥有强大的执行力和组织能力，善于把复杂的局面理出头绪并带领团队高效行动。你对自己和他人都有很高的标准，追求卓越是你的本能。", "str": "出色的领导力和组织协调能力；目标明确，执行力强；善于做出艰难但正确的决定；在压力下保持冷静和高效。", "weak": "可能过于追求效率和结果而忽视过程中的感受；对能力不足的人缺乏耐心；有时显得强势或控制欲过强；很难接受够好了这种妥协。", "moment": "赫敏在五年级组织邓布利多军、在逃亡途中规划每一步行动——ENTJ的领导力在最危险的时刻闪闪发光。", "quote": "书本！智慧！但还有更重要的事情——友谊和勇气。——赫敏·格兰杰"}, "ENTP": {"title": "创新先锋", "ch": "韦斯莱双子", "house": "gryffindor", "hname": "格兰芬多", "pat": "雪貂", "color": "#D3A625", "desc": "你是一个充满创造力和冒险精神的创新者。像韦斯莱双子一样，你的头脑里永远有源源不断的创意和点子，善于发现规则的漏洞并将其转化为令人惊叹的可能性。你的幽默和智慧让你成为人群中最耀眼的存在。", "str": "无与伦比的创造力和想象力；善于打破常规思维；在危机中能看到别人看不到的机会；感染力强，能让周围的人也变得大胆。", "weak": "兴趣广泛但容易半途而废；对细节和善后工作缺乏耐心；有时过于追求刺激而忽略风险评估；不善于处理枯燥但必要的日常事务。", "moment": "韦斯莱把戏坊的每一件发明都是ENTP精神的结晶——将不可能变为可能，让所有人叹为观止。", "quote": "你要知道，如果你把脑袋伸进任何一只母狮的嘴里，那它就合不上了。——弗雷德·韦斯莱"}, "INFJ": {"title": "远见守护者", "ch": "卢平 / 莉莉·波特", "house": "ravenclaw", "hname": "拉文克劳", "pat": "狼", "color": "#946B2D", "desc": "你是一个充满深度和同理心的理想主义者。像卢平一样，你拥有洞察人心的能力和对正义的坚定信念。你总是能看到他人身上最好的部分，并愿意为之付出一切。你内心柔软但意志坚定。", "str": "极深层次的共情能力和洞察力；对理想和信念坚定不移；善于激发他人最好的一面；在复杂的人际关系中扮演调和者的角色。", "weak": "容易因过度共情而承担过多他人的痛苦；对自己过于严苛，追求完美的道德标准；有时理想与现实落差太大导致失望；不善于表达自己的需求和感受。", "moment": "卢平在最艰难的身份困境中依然选择成为最好的老师和保护者——INFJ在最黑暗的时刻散发着最温暖的光。", "quote": "你所恐惧的事物并不因你不去看它就不存在。——莱姆斯·卢平"}, "INFP": {"title": "理想守护者", "ch": "卢娜·洛夫古德", "house": "ravenclaw", "hname": "拉文克劳", "pat": "野兔", "color": "#946B2D", "desc": "你是一个充满想象力和内心深度的梦想家。像卢娜一样，你拥有独特的世界观和坚定的价值观，即使被误解也不愿妥协。你内心丰富而浪漫，对美好事物有着天生的敏感和热爱。", "str": "强大的想象力和创造力；对价值观和理想的忠贞不渝；天生的艺术感受力和审美能力；真诚善良，能建立极深层的情感连接。", "weak": "可能过于沉浸在内心世界而与外部脱节；对批评过于敏感；有时过于理想化导致现实适应困难；在需要果断行动时可能犹豫不决。", "moment": "卢娜在所有人嘲笑她时依然坚信弯角鼾兽的存在——INFP的纯真和坚定是这个世界最珍贵的品质之一。", "quote": "失去的东西总会以某种方式回到我们身边。——卢娜·洛夫古德"}, "ENFJ": {"title": "鼓舞人心的领袖", "ch": "金妮·韦斯莱", "house": "gryffindor", "hname": "格兰芬多", "pat": "马", "color": "#D3A625", "desc": "你是一个富有魅力和感染力的引路人。像金妮一样，你天生就能凝聚人心、激发他人的勇气和力量。你关心每一个人的成长，善于发现他人的潜力并推动他们成为更好的自己。", "str": "出色的人际沟通能力和感染力；天生的领导力和号召力；善于建立和维护深层次的人际关系；对帮助他人成长有发自内心的热情。", "weak": "可能过于关注他人而忽略自身需求；有时太过理想化地看待人际关系；在冲突面前倾向于回避而非直接面对；容易因承担太多而感到疲惫。", "moment": "金妮在邓布利多军中激励同伴、在最终决战中一马当先——ENFJ用热情和勇气点燃每一个人心中的火焰。", "quote": "我们心中都有光明和黑暗，重要的是我们选择追随哪一面。——小天狼星·布莱克"}, "ENFP": {"title": "自由精灵", "ch": "哈利·波特", "house": "gryffindor", "hname": "格兰芬多", "pat": "牡鹿", "color": "#D3A625", "desc": "你是一个充满热情和冒险精神的自由灵魂。像哈利一样，你有着强烈的正义感和不服输的精神，善于在绝境中找到希望。你的热情和乐观能感染身边每一个人，你的勇气来自于对信念的忠实。", "str": "无限的热情和能量；面对困难时展现出的惊人勇气和韧性；善于发现生活中的可能性；天生的冒险精神让你不断突破自我边界。", "weak": "可能因过于追求新鲜感而无法持久专注于一件事情；情绪波动较大；有时过于冲动而没有充分考虑后果；在需要遵循严格程序时感到束缚和不耐。", "moment": "哈利在三强争霸赛的每一关都凭借勇气、直觉和坚定信念化险为夷——ENFP的精神在最艰难的时刻绽放光芒。", "quote": "想要对抗一个曾经杀过你一次的人，需要的不是力量，而是比他更强大的东西。——哈利·波特"}, "ISTJ": {"title": "可靠守护者", "ch": "麦格教授 / 珀西", "house": "ravenclaw", "hname": "拉文克劳", "pat": "猫", "color": "#946B2D", "desc": "你是一个严谨负责、值得信赖的守护者。像麦格教授一样，你重视传统和秩序，以高度的责任感和专业精神对待每一件事。你的可靠和稳定是团队的基石，你的坚持让混乱化为有序。", "str": "极高的责任感和可靠性；出色的组织和执行能力；对规则和传统的尊重带来稳定；在压力下依然保持冷静和理性。", "weak": "可能过于拘泥于规则而缺乏灵活性；对变化和不确定性感到不安；有时显得过于严肃或缺乏幽默感；可能因过度谨慎而错失机会。", "moment": "麦格教授在霍格沃茨保卫战中唤醒所有石像守卫——ISTJ在关键时刻展现出的可靠力量令人安心。", "quote": "我们格兰芬多一向以勇气著称。——米勒娃·麦格"}, "ISFJ": {"title": "温暖守护者", "ch": "莫莉·韦斯莱", "house": "hufflepuff", "hname": "赫奇帕奇", "pat": "牧羊犬", "color": "#FFD800", "desc": "你是一个温暖而无私的守护者。像莫莉一样，你把照顾他人视为生命中最重要的事，你的爱心和耐心让周围的人感到安全和被珍视。你的付出往往不求回报，但你默默的温暖是这个世界最坚实的力量。", "str": "极强的人际关怀和照顾能力；忠诚可靠，始终如一；善于创造温暖和谐的氛围；注重细节，记得每一个重要的人和事。", "weak": "可能因过度付出而忽略自身需求；不善拒绝，容易承担太多；对变化和冲突感到不适；有时过于谦虚而低估了自己的贡献。", "moment": "莫莉·韦斯莱在最终决战中面对贝拉特里克斯的怒吼——当所爱之人受到威胁，ISFJ会爆发出惊人的力量。", "quote": "不是我的女儿，你这个贱人！——莫莉·韦斯莱"}, "ESTJ": {"title": "果断执行者", "ch": "金利·沙克尔", "house": "gryffindor", "hname": "格兰芬多", "pat": "猎犬", "color": "#D3A625", "desc": "你是一个高效务实、果断坚定的执行者。像金利一样，你在混乱中建立秩序，用实际行动解决问题。你有着强烈的责任感和使命感，善于把目标转化为具体行动并高效完成。", "str": "出色的组织和执行能力；果断的决策力和行动力；强烈的责任感和担当精神；善于在压力下保持高效运转。", "weak": "可能过于强势和控制欲过强；对灵活性不够，难以适应突发变化；有时过于注重效率而忽略人际感受；对自己和他人都有很高但不切实际的标准。", "moment": "金利在魔法部保卫战中协调各方力量——ESTJ的执行力和组织能力在危机中至关重要。", "quote": "行动是治愈恐惧的良药。——阿不思·邓布利多"}, "ESFJ": {"title": "热心引路人", "ch": "唐克斯", "house": "hufflepuff", "hname": "赫奇帕奇", "pat": "变色龙", "color": "#FFD800", "desc": "你是一个充满温暖和亲和力的引路人。像唐克斯一样，你用热情和善良点亮周围人的世界。你善于感知他人的需求并给予恰到好处的关心，你的存在让每一个集体都更加温暖和谐。", "str": "极强的人际感知和关怀能力；天生的社交能力和亲和力；善于建立和谐的氛围；实际而可靠的执行力。", "weak": "可能过于在意他人评价而忽略自己的真实感受；有时过于热情而给他人造成压力；在冲突中倾向于回避；可能因承担太多社交责任而疲惫。", "moment": "唐克斯在凤凰社最艰难的时期依然用乐观和热情支撑着团队——ESFJ的温暖是黑暗中最可贵的力量。", "quote": "你不需要改变自己来让别人喜欢。——尼法朵拉·唐克斯"}, "ISTP": {"title": "冷静分析者", "ch": "疯眼汉穆迪", "house": "slytherin", "hname": "斯莱特林", "pat": "猫头鹰", "color": "#5D5D5D", "desc": "你是一个冷静理性、行动力极强的实践者。像穆迪一样，你在危机中展现出超凡的冷静和果断，善于用最直接有效的方式解决问题。你独立自主，不依赖他人，对自己的能力有着清醒的认识。", "str": "在紧急情况下极其冷静和果断；出色的实际操作和问题解决能力；独立自主，适应力强；善于观察和分析环境。", "weak": "可能过于独立而忽视团队协作的价值；情感表达较为内敛；有时对理论性或抽象的讨论缺乏兴趣；可能因过于实际而忽略他人的情感需求。", "moment": "疯眼汉穆迪在每时每刻都保持高度警惕——永恒警惕是ISTP最真实的写照。", "quote": "保持警惕，永远保持警惕。——阿拉斯托·穆迪"}, "ISFP": {"title": "自由艺术家", "ch": "卢娜 / 唐克斯", "house": "hufflepuff", "hname": "赫奇帕奇", "pat": "水獭", "color": "#FFD800", "desc": "你是一个敏感细腻、富有艺术气质的自由灵魂。像唐克斯一样，你活在自己的感觉中，对美有着天生的追求。你不随波逐流，以独特的方式表达自我，你的温柔和真实让世界多了一份色彩。", "str": "敏锐的审美感受力和艺术天赋；忠于自己的价值观和感受；善于活在当下享受生活；温柔善良，有强烈的同理心。", "weak": "可能过于敏感而容易受伤；不善于处理冲突和竞争；有时过于沉浸在自己的世界中；在需要规划未来的长远目标时感到困难。", "moment": "唐克斯随心变换发色的快乐——ISFP用自己独特的方式告诉世界：做自己就是最美好的事。", "quote": "当你接纳自己的不完美时，它就不再是不完美，而是个性。——卢娜·洛夫古德"}, "ESTP": {"title": "大胆冒险家", "ch": "小天狼星·布莱克", "house": "gryffindor", "hname": "格兰芬多", "pat": "黑狗", "color": "#D3A625", "desc": "你是一个大胆果断、充满行动力的冒险家。像小天狼星一样，你享受挑战和刺激，善于在关键时刻做出果断决定。你的勇气和魄力让你在人群中脱颖而出，你用实际行动而非言语证明自己。", "str": "极强的行动力和冒险精神；在紧急时刻反应敏捷果断；善于观察环境并抓住机会；有魅力和感染力，容易成为人群中的焦点。", "weak": "可能过于冲动和冒险，缺乏长远规划；对规则和权威天然反感；有时过于追求刺激而忽略安全；可能因缺乏耐心而放弃需要长期投入的事情。", "moment": "小天狼星骑摩托车冲入战场的那一刻——ESTP在最危险的时刻展现出的勇气令人热血沸腾。", "quote": "我们心中都有光明和黑暗，重要的是选择追随哪一面。——小天狼星·布莱克"}, "ESFP": {"title": "热情表演者", "ch": "罗恩·韦斯莱", "house": "hufflepuff", "hname": "赫奇帕奇", "pat": "杰克罗素梗", "color": "#FFD800", "desc": "你是一个热情洋溢、充满生命力的表演者。像罗恩一样，你用幽默和乐观感染身边的每一个人，即使在最黑暗的时刻也能找到一丝光明。你的真诚和直率让你拥有最真实的朋友关系。", "str": "极强的感染力和社交能力；乐观开朗的天性让周围的人也快乐；善于活在当下享受每一刻；在社交场合如鱼得水。", "weak": "可能缺乏长期规划和自律性；容易分心，难以专注于枯燥的任务；有时过于追求即时的快乐而忽略长远后果；对冲突和负面情绪的承受力较弱。", "moment": "罗恩在巨大巫师棋盘上毅然牺牲自己让伙伴前进——ESFP的勇气和自我牺牲精神常常出人意料。", "quote": "如果你想了解一个人的为人，就看他如何对待不如自己的人。——小天狼星·布莱克"}};
+var CAT=["E/I · 能量方向", "E/I · 能量方向", "E/I · 能量方向", "E/I · 能量方向", "E/I · 能量方向", "E/I · 能量方向", "E/I · 能量方向", "E/I · 能量方向", "E/I · 能量方向", "E/I · 能量方向", "S/N · 信息获取", "S/N · 信息获取", "S/N · 信息获取", "S/N · 信息获取", "S/N · 信息获取", "S/N · 信息获取", "S/N · 信息获取", "S/N · 信息获取", "S/N · 信息获取", "S/N · 信息获取", "T/F · 决策方式", "T/F · 决策方式", "T/F · 决策方式", "T/F · 决策方式", "T/F · 决策方式", "T/F · 决策方式", "T/F · 决策方式", "T/F · 决策方式", "T/F · 决策方式", "T/F · 决策方式", "J/P · 生活风格", "J/P · 生活风格", "J/P · 生活风格", "J/P · 生活风格", "J/P · 生活风格", "J/P · 生活风格", "J/P · 生活风格", "J/P · 生活风格", "J/P · 生活风格", "J/P · 生活风格"];
+var HBG={"gryffindor": "linear-gradient(160deg,#0f0a14 0%,#1a0f10 40%,#200e0e 100%)", "slytherin": "linear-gradient(160deg,#0a0f14 0%,#0f1a14 40%,#0e1a15 100%)", "ravenclaw": "linear-gradient(160deg,#0a0e14 0%,#0f1420 40%,#0e1520 100%)", "hufflepuff": "linear-gradient(160deg,#14120a 0%,#1a170f 40%,#201c0e 100%)"};
+var HAC={"gryffindor": "#e63946", "slytherin": "#2ec4b6", "ravenclaw": "#60a5fa", "hufflepuff": "#f0a500"};
+var HSVG="<svg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"hg2\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\"><stop offset=\"0%\" style=\"stop-color:#8B6914\"/><stop offset=\"50%\" style=\"stop-color:#D4A843\"/><stop offset=\"100%\" style=\"stop-color:#8B6914\"/></linearGradient><filter id=\"gl2\"><feGaussianBlur stdDeviation=\"3\" result=\"b\"/><feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter></defs><path d=\"M40,160 C40,100 60,50 100,30 C140,50 160,100 160,160 Z\" fill=\"url(#hg2)\" filter=\"url(#gl2)\"/><path d=\"M55,160 C55,115 70,70 100,50 C130,70 145,115 145,160 Z\" fill=\"#6B4F0A\" opacity=\"0.4\"/><path d=\"M35,160 C30,145 25,140 30,130 C40,125 50,130 48,140 C55,135 65,130 75,135 C70,145 60,150 55,160 Z\" fill=\"url(#hg2)\" filter=\"url(#gl2)\"/><path d=\"M165,160 C170,145 175,140 170,130 C160,125 150,130 152,140 C145,135 135,130 125,135 C130,145 140,150 145,160 Z\" fill=\"url(#hg2)\" filter=\"url(#gl2)\"/><ellipse cx=\"100\" cy=\"160\" rx=\"70\" ry=\"12\" fill=\"#5C3D0E\"/><path d=\"M90,80 Q100,70 110,80\" stroke=\"#3D2B06\" stroke-width=\"1.5\" fill=\"none\"/><path d=\"M92,90 Q100,82 108,90\" stroke=\"#3D2B06\" stroke-width=\"1\" fill=\"none\"/><circle cx=\"95\" cy=\"95\" r=\"3\" fill=\"#1a1a2e\" opacity=\"0.6\"/><circle cx=\"105\" cy=\"95\" r=\"3\" fill=\"#1a1a2e\" opacity=\"0.6\"/><path d=\"M96,105 Q100,110 104,105\" stroke=\"#3D2B06\" stroke-width=\"1.5\" fill=\"none\"/></svg>";
+var mbti_cur=0,mbti_ans=[],mbti_total=Q.length;
+function mbti_get(id){return document.getElementById(id)}
+function mbti_showPage(id){var ps=document.getElementsByClassName("page");for(var i=0;i<ps.length;i++)ps[i].className="page";mbti_get(id).className="page on page-enter";window.scrollTo(0,0)}
+
+function mbti_renderQuestion(){
+  var q=Q[mbti_cur],oW=mbti_get("optsW");
+  mbti_get("qN").textContent="问题 #"+(mbti_cur+1);
+  mbti_get("qT").textContent=q[0];
+  mbti_get("pTxt").textContent=(mbti_cur+1)+" / "+mbti_total;
+  var pct=Math.round(mbti_cur/mbti_total*100);
+  mbti_get("pPct").textContent=pct+"%";
+  mbti_get("pFill").style.width=pct+"%";
+  oW.innerHTML="";
+  var keys=["A","B","C","D"];
+  for(var i=1;i<q.length;i+=2){
+    if(!q[i])break;
+    var b=document.createElement("button");
+    b.className="opt";
+    b.innerHTML='<span class="ok">'+keys[(i-1)/2]+'</span><span>'+q[i]+'</span>';
+    (function(dim){b.addEventListener("click",function(){mbti_pick(dim)},false)})(q[i+1]);
+    oW.appendChild(b);
+  }
+  mbti_get("backBtn").style.display=mbti_cur>0?"inline-block":"none";
+  var card=mbti_get("qCard");card.style.animation="none";card.offsetHeight;card.style.animation="cardSlide .3s cubic-bezier(.23,1,.32,1)";
+}
+function mbti_pick(dim){mbti_ans.push(dim);mbti_cur++;if(mbti_cur>=mbti_total){mbti_showResult()}else{mbti_renderQuestion()}}
+function mbti_goBack(){if(mbti_cur>0){mbti_cur--;mbti_ans.pop();mbti_renderQuestion()}}
+
+function mbti_showResult(){
+  var d={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  for(var i=0;i<mbti_ans.length;i++)d[mbti_ans[i]]++;
+  var mb=(d.E>=d.I?"E":"I")+(d.S>=d.N?"S":"N")+(d.T>=d.F?"T":"F")+(d.J>=d.P?"J":"P");
+  var r=R[mb],hc=HAC[r.house],bg=HBG[r.house];
+  mbti_get("pPct").textContent="100%";mbti_get("pFill").style.width="100%";
+  var dn={"E":"外向","I":"内向","S":"感觉","N":"直觉","T":"思考","F":"情感","J":"判断","P":"感知"};
+  var w1=d.E>=d.I?"E":"I",w2=d.S>=d.N?"S":"N",w3=d.T>=d.F?"T":"F",w4=d.J>=d.P?"J":"P";
+  var s1=d[w1],s2=d[w2],s3=d[w3],s4=d[w4];
+  var ex=w1+"("+dn[w1]+") "+w2+"("+dn[w2]+") "+w3+"("+dn[w3]+") "+w4+"("+dn[w4]+")";
+  var hatSp={gryffindor:"嗯...很有勇气...内心深处有一团燃烧的火焰...毫无疑问——格兰芬多！",slytherin:"有趣...非常有趣...你有着不达目的不罢休的野心...斯莱特林会助你成就伟业！",ravenclaw:"哦，多么聪明的头脑...你渴求知识、善于思考...拉文克劳！",hufflepuff:"嗯...你有一颗善良而忠诚的心...在赫奇帕奇，你会发现真正的朋友！"};
+  var h="";
+  h+='<div class="hat-wrap">'+HSVG+'</div>';
+  h+='<div class="hat-sp">'+hatSp[r.house]+'</div>';
+  h+='<div class="hb-new" style="background:'+bg+';border:1px solid '+hc+'22"><div class="hb-hname" style="color:'+hc+'">'+r.hname+'</div><div class="hb-ensub" style="color:'+hc+'">YOUR HOGWARTS HOUSE <span style="font-size:9px;opacity:.5;display:block;margin-top:2px">你的霍格沃茨学院</span></div></div>';
+  h+='<div class="dtags"><div class="dtag" style="color:'+hc+'88;border-color:'+hc+'15">'+w1+" "+dn[w1]+" "+s1+'</div><div class="dtag" style="color:'+hc+'88;border-color:'+hc+'15">'+w2+" "+dn[w2]+" "+s2+'</div><div class="dtag" style="color:'+hc+'88;border-color:'+hc+'15">'+w3+" "+dn[w3]+" "+s3+'</div><div class="dtag" style="color:'+hc+'88;border-color:'+hc+'15">'+w4+" "+dn[w4]+" "+s4+'</div></div>';
+  h+='<div class="mbti-lg" style="color:'+hc+'">'+mb+'</div>';
+  h+='<div class="mbti-ex" style="color:'+hc+'88">'+ex+'</div>';
+  h+='<div class="mbti-cn" style="color:'+hc+'">'+r.title+'</div>';
+  h+='<div class="mbti-char">对应角色：'+r.ch+'</div>';
+  h+='<div class="ccard" style="background:'+bg+';border:1px solid '+hc+'14"><div class="ccard-in"><div class="ccard-av" style="background:'+hc+'0c;color:'+hc+'">'+r.pat.charAt(0)+'</div><div class="ccard-nm">'+r.ch+'</div><div class="ccard-pt">守护神 PATRONUS · '+r.pat+'</div><div class="ccard-st"><div class="ccard-si"><div class="ccard-sl">学院 HOUSE</div><div class="ccard-sv">'+r.hname+'</div></div><div class="ccard-si"><div class="ccard-sl">类型 MBTI</div><div class="ccard-sv">'+mb+'</div></div><div class="ccard-si"><div class="ccard-sl">守护神</div><div class="ccard-sv">'+r.pat+'</div></div><div class="ccard-si"><div class="ccard-sl">称号 TITLE</div><div class="ccard-sv">'+r.title+'</div></div></div></div></div>';
+  h+='<div class="qcard" style="background:'+hc+'05;border:1px solid '+hc+'0d"><p>'+r.quote+'</p></div>';
+  var secs=[["✦ 人格解读",r.desc],["✦ 核心优势",r.str],["✦ 成长空间",r.weak],["✦ 霍格沃茨经典时刻",r.moment]];
+  for(var i=0;i<secs.length;i++)h+='<div class="sec-n" id="ns'+i+'"><h3>'+secs[i][0]+'</h3><p>'+secs[i][1]+'</p></div>';
+  h+='<button class="retake" id="retBtn">重新测试</button>';
+  mbti_get("resC").innerHTML=h;mbti_showPage("resultPage");
+  setTimeout(function(){var els=document.querySelectorAll(".sec-n");for(var i=0;i<els.length;i++)(function(el,dl){setTimeout(function(){el.classList.add("vis")},dl)})(els[i],120+i*160);var rb=mbti_get("retBtn");setTimeout(function(){rb.classList.add("vis")},120+4*160);rb.addEventListener("click",function(){mbti_cur=0;mbti_ans=[];mbti_showPage("homePage");window.scrollTo(0,0)},false)},60);
+}
+mbti_get("startBtn").addEventListener("click",function(){mbti_cur=0;mbti_ans=[];mbti_showPage("quizPage");mbti_renderQuestion()},false);
+mbti_get("backBtn").addEventListener("click",mbti_goBack,false);
+</script>
+<script>
+(function(){var cv=mbti_get("stars"),cx=cv.getContext("2d"),pts=[];function rz(){cv.width=innerWidth;cv.height=innerHeight;pts=[];for(var i=0;i<120;i++)pts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.5+.3,a:Math.random(),sp:Math.random()*.005+.002})}function dr(){cx.clearRect(0,0,cv.width,cv.height);for(var i=0;i<pts.length;i++){var p=pts[i];p.a+=p.sp;if(p.a>1||p.a<0)p.sp*=-1;var al=Math.max(0,Math.min(1,p.a*.6));cx.beginPath();cx.arc(p.x,p.y,Math.max(.1,p.r),0,Math.PI*2);cx.fillStyle="rgba(212,168,67,"+al+")";cx.fill()}requestAnimationFrame(dr)}window.addEventListener("resize",rz);rz();dr()})();
+</script>
+</html>
